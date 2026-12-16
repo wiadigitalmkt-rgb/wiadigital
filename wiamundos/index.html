@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<base href="/wiamundos/">
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WiaMundos 3D (teste)</title>
+<style>
+:root{--ink:#3a3f4a;--mut:#6a7080;--ln:#b3b8c0;--gold:#f5b400}
+html,body{margin:0;height:100%;overflow:hidden;background:#7fa832;font-family:"Trebuchet MS","Segoe UI",system-ui,Arial,sans-serif;color:var(--ink)}
+button,input,select,textarea{font-family:inherit}
+canvas#c{display:block;width:100vw;height:100vh;touch-action:none;cursor:pointer}
+#top0{position:fixed;left:0;right:0;top:0;height:38px;background:linear-gradient(#fff,#e7e9ed);border-bottom:1px solid #c5c9cf;display:flex;align-items:center;gap:10px;padding:0 10px;z-index:2;box-sizing:border-box}
+#logo{font-weight:900;font-size:20px;color:#f08a1c;text-shadow:0 1px 0 #8a4300,0 2px 1px rgba(0,0,0,.2);letter-spacing:.2px;white-space:nowrap;font-style:italic}
+#logo span{color:#3aa0e0;text-shadow:0 1px 0 #14507a,0 2px 1px rgba(0,0,0,.2)}
+.nav{display:flex;height:26px;border-radius:14px;overflow:hidden;background:linear-gradient(#b55bd6,#8a2fb0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.nav.dark{background:linear-gradient(#2c4a7a,#17305a)}
+.nav button{border:0;background:transparent;color:#fff;font-weight:800;font-size:12px;padding:0 14px;cursor:pointer;text-transform:uppercase}
+#who{margin-left:auto;font-size:11.5px;text-align:right;line-height:1.15;color:var(--mut);white-space:nowrap}#who b{display:block;color:var(--ink)}
+#spacebar{position:fixed;left:0;right:0;top:38px;height:34px;background:linear-gradient(#f6f7f9,#d3d6db);border-bottom:1px solid #a9aeb6;display:flex;align-items:center;gap:7px;padding:0 8px;z-index:2;box-sizing:border-box;box-shadow:0 2px 4px rgba(0,0,0,.22)}
+#rua{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ib{width:26px;height:26px;border-radius:6px;border:1px solid var(--ln);background:linear-gradient(#fff,#e1e4e8);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex:none;color:var(--mut);font-weight:800;font-size:15px;line-height:1}
+.ib svg{width:17px;height:17px}
+#meters{margin-left:auto;display:flex;gap:8px;align-items:center;flex:none}
+.meter{height:24px;border-radius:12px;background:#fff;border:1px solid var(--ln);display:flex;align-items:center;gap:6px;padding:0 10px 0 3px;font-weight:800;font-size:14px;font-style:italic;color:#e08a00;white-space:nowrap}
+.meter.lv{color:#2a8fb0;min-width:78px;background:linear-gradient(90deg,#bfe9f5 45%,#fff 45%)}
+.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a6,#f0b90b 60%,#b98300);border:2px solid #8a6200;box-sizing:border-box;flex:none}
+.star{width:18px;height:18px;flex:none;background:#3fb6d6;clip-path:polygon(50% 0,62% 35%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 35%)}
+#bot{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(#eef0f3,#c8ccd2);border-top:1px solid #a9aeb6;z-index:2;box-shadow:0 -2px 5px rgba(0,0,0,.22)}
+#bot .r1{display:flex;align-items:flex-end;gap:10px;padding:5px 10px 3px;min-height:52px;box-sizing:border-box}
+#cform{display:flex;gap:6px;align-items:center;flex:1;max-width:320px;margin-bottom:10px}
+#msg{flex:1;min-width:0;height:26px;border-radius:13px;border:1px solid #a9aeb6;padding:0 10px;font-size:14px;box-sizing:border-box;background:#fff;color:var(--ink)}
+#cform button{height:24px;border-radius:12px;border:1px solid var(--ln);background:linear-gradient(#fff,#e1e4e8);color:var(--mut);font-size:12px;font-weight:700;padding:0 10px;cursor:pointer}
+#menu{display:flex;gap:2px;margin:0 auto;flex:none}
+#menu button{width:54px;border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:0;font-size:10.5px;color:var(--mut);padding:0}
+#menu svg{width:34px;height:34px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25));transition:transform .12s}#menu button:hover svg{transform:translateY(-3px)}
+#tools{display:flex;gap:5px;margin-bottom:10px;flex:1;justify-content:flex-end;max-width:320px}
+#friends{display:flex;gap:6px;padding:5px 10px 6px;border-top:1px solid #b9bdc4;background:linear-gradient(#dfe2e6,#bfc3c9);align-items:center;overflow:hidden;justify-content:center}
+#friends i{width:48px;height:42px;border-radius:6px;background:linear-gradient(#f7f8f9,#dfe2e6);border:1px solid var(--ln);flex:none;position:relative;overflow:hidden;display:block}
+#friends i::before{content:"";position:absolute;left:50%;top:7px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#5cb85c}
+#friends i::after{content:"";position:absolute;left:50%;top:23px;width:30px;height:26px;margin-left:-15px;border-radius:14px 14px 0 0;background:#5cb85c}
+#friends i.me{background:linear-gradient(#8fe08f,#4cae4c)}#friends i.me::before,#friends i.me::after{background:#f2c79c}
+#friends span{font-size:11px;color:var(--mut);max-width:70px;line-height:1.1;text-align:center}
+#log{position:fixed;left:10px;bottom:116px;max-width:min(330px,calc(100vw - 20px));max-height:96px;overflow:hidden;font-size:13px;line-height:1.35;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(255,255,255,.82);border-radius:10px;padding:5px 9px;box-sizing:border-box;pointer-events:none}
+#log b{color:#8a2fb0}#log i{color:var(--mut);font-style:normal}
+#bubble{position:fixed;transform:translate(-50%,-100%);background:#fff;color:var(--ink);border:2px solid #555b66;border-radius:12px;padding:5px 10px;font-size:14px;font-weight:600;max-width:220px;text-align:center;pointer-events:none;display:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#tip,#ebar{position:fixed;left:50%;top:82px;transform:translateX(-50%);background:rgba(255,255,255,.9);color:var(--ink);padding:6px 12px;border-radius:14px;font-size:13px;width:max-content;max-width:min(520px,calc(100vw - 20px));text-align:center;box-sizing:border-box;transition:opacity .6s;pointer-events:none;z-index:1;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#ebar{display:none;font-weight:700}#ebar.on{display:block}
+#rad{position:fixed;display:none;width:0;height:0;z-index:2}
+#rad button{position:absolute;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;border:3px solid #dff3fb;background:radial-gradient(circle at 35% 28%,#6fd0ee,#1f86ad 70%,#146686);cursor:pointer;box-shadow:0 3px 7px rgba(0,0,0,.45);padding:0;color:#fff;font-size:0}
+#rad button::after{content:attr(data-l);position:absolute;left:50%;top:100%;transform:translate(-50%,-9px);font-size:11px;font-weight:900;text-transform:uppercase;white-space:nowrap;color:#fff;text-shadow:-1px -1px 0 #124a60,1px -1px 0 #124a60,-1px 1px 0 #124a60,1px 1px 0 #124a60,0 2px 2px rgba(0,0,0,.5)}
+#rad button svg{width:30px;height:30px}
+#rad .s{display:none}#rad.sub .m{display:none}#rad.sub .s{display:block}
+.rot{position:fixed;display:none;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#555b66;font-size:26px;font-weight:800;line-height:1;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.win{position:fixed;inset:0;background:rgba(20,24,34,.4);display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;z-index:3}
+.win.on{display:flex}
+.win .box{width:min(860px,100%);max-height:min(620px,92vh);display:flex;flex-direction:column;background:#f4f5f7;border:1px solid #8f959e;border-radius:10px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.win.small .box{width:min(400px,100%)}
+.win header{height:40px;flex:none;background:linear-gradient(#fbfbfc,#cfd3d9);border-bottom:1px solid #a9aeb6;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;position:relative;color:#4a5060}
+.win header button{position:absolute;right:6px;top:4px;width:32px;height:32px;border:0;background:transparent;color:#6a7080;font-size:22px;font-weight:700;cursor:pointer}
+.win .body{display:flex;min-height:0;flex:1}
+.win aside{width:186px;flex:none;background:#e3e6ea;border-right:1px solid #c9cdd3;padding:10px;display:flex;flex-direction:column;gap:5px;overflow:auto}
+.win aside button{height:36px;border-radius:8px;border:0;background:transparent;color:#4a5060;font-size:14px;font-weight:700;text-align:left;padding:0 12px;cursor:pointer;white-space:nowrap}
+.win aside button.on{background:linear-gradient(#b55bd6,#8a2fb0);color:#fff}
+.win main{flex:1;min-width:0;padding:12px;overflow:auto}
+.win input.q,.win input.t,.win textarea,.win select{width:100%;box-sizing:border-box;border-radius:16px;border:1px solid #a9aeb6;height:34px;padding:0 14px;font-size:14px;margin-bottom:10px;background:#fff;color:var(--ink)}
+.win textarea{height:74px;border-radius:8px;padding:8px 12px;resize:none}.win input.t,.win select{border-radius:8px}
+.win label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px;color:var(--mut)}
+.win p{margin:0 0 10px;font-size:13px;color:var(--mut);line-height:1.4}
+.rowi{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #d5d8dd}
+.rowi .nm{flex:1;min-width:0;font-size:15px;font-weight:700}.rowi .nm small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+.price{height:28px;padding:0 12px 0 5px;border-radius:14px;background:#fff;border:1px solid var(--ln);color:#e08a00;font-weight:800;font-style:italic;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.btn{height:34px;border-radius:8px;border:0;padding:0 14px;font-weight:800;font-size:14px;cursor:pointer;background:linear-gradient(#6cc04a,#4a9a2c);color:#fff}
+.btn.red{background:linear-gradient(#e0655c,#b8413a)}.btn:disabled{opacity:.4;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.cell{position:relative;min-height:64px;border-radius:8px;border:1px solid var(--ln);background:linear-gradient(#fff,#e6e9ed);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;padding:8px}
+.cell span{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;border-radius:11px;background:#8a2fb0;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;box-sizing:border-box}
+.card{border-radius:8px;border:1px solid var(--ln);background:#fff;color:var(--ink);cursor:pointer;padding:0;overflow:hidden;text-align:left;font-size:13px;font-weight:700}
+.card u{display:block;height:74px;text-decoration:none}.card b{display:block;padding:8px 8px 2px}.card small{display:block;padding:0 8px 8px;font-weight:500;color:var(--mut)}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.sw i{width:38px;height:38px;border-radius:8px;border:2px solid #a9aeb6;display:block}
+.foot{display:flex;gap:8px;justify-content:flex-end;padding:9px 12px;background:#dfe2e6;border-top:1px solid #c9cdd3;flex:none}
+@media(max-width:700px){
+ .nav,#who,#friends,#cam{display:none}#logo{font-size:18px}
+ #bot .r1{flex-direction:column;align-items:stretch;gap:2px;padding:6px 8px 4px}#cform{max-width:none;margin:0}#msg{height:32px;border-radius:16px}#cform button{height:30px;border-radius:15px}
+ #menu{margin:2px auto 0;gap:0}#menu button{width:50px}
+ #tools{position:fixed;right:8px;bottom:118px;flex-direction:column;margin:0}#tools .ib{width:38px;height:38px;border-radius:10px;font-size:20px}
+ #log{bottom:118px;max-width:calc(100vw - 64px);max-height:60px}
+ .win .body{flex-direction:column}.win aside{width:auto;flex-direction:row;padding:8px;overflow-x:auto;border-right:0;border-bottom:1px solid #c9cdd3}.win aside button{height:32px;flex:none}
+}
+#fpb[data-m="2"]{background:linear-gradient(#2f8fd8,#1f6fb0)!important;border-color:#185a90!important}#fpb.on{background:linear-gradient(#7a3fc0,#5b2a9a);color:#fff;border-color:#4a2180}#xh{display:none;position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45);pointer-events:none;z-index:5}</style>
+
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top0"><div id="logo">Wia<span>Mundos</span></div>
+ <div class="nav"><button id="tcasa">Jogar</button><button data-soon="Moedas">Adicionar moedas</button><button data-soon="Ajuda">Configurações</button></div>
+ <div class="nav dark"><button data-soon="Início">Blog</button><button data-soon="Ajuda">Ajuda</button></div>
+ <div id="who"><b>Matheus</b>só tu online agora</div></div>
+<div id="spacebar"><span class="ib" style="cursor:default"><svg viewBox="0 0 32 32"><path d="M3 15L16 4l13 11h-4v12h-6v-8h-6v8H7V15z" fill="#3aa0e0"/></svg></span><span id="rua">Casa inicial de Matheus</span>
+ <button class="ib" id="cfgb" aria-label="Configurações do espaço"><svg viewBox="0 0 32 32"><path d="M27 9.500a7 7 0 0 1-9.300 6.600L8 25.800a2.700 2.700 0 0 1-3.800-3.800l9.700-9.700A7 7 0 0 1 22.500 5l-4 4 .7 3.800 3.800.7z" fill="#8a8f99"/></svg></button><button class="ib" id="cam" data-soon="Foto" aria-label="Foto"><svg viewBox="0 0 32 32"><rect x="3" y="9" width="26" height="18" rx="3" fill="#8a8f99"/><rect x="11" y="5" width="10" height="6" rx="1.500" fill="#8a8f99"/><circle cx="16" cy="18" r="5.500" fill="#f4f5f7"/><circle cx="16" cy="18" r="3" fill="#8a8f99"/></svg></button>
+ <div id="meters"><div class="meter lv"><span class="star"></span><span id="lvl">1</span></div><div class="meter"><span class="coin"></span><span id="coins">500</span></div></div></div>
+<div id="tip">Clique no chão para andar e entre na casa pela porta. Dentro da casa, clique num móvel para ver as ações.</div>
+<div id="ebar">Arraste o móvel para mover. Use as setas para girar. Toque fora para terminar.</div>
+<div id="rad">
+ <button class="m" data-a="editar" data-l="Editar" style="left:-34px;top:-70px"><svg viewBox="0 0 32 32"><circle cx="13" cy="18" r="8" fill="#8a8f99" stroke="#4a4f59" stroke-width="2"/><circle cx="13" cy="18" r="3" fill="#dfe3e8" stroke="#4a4f59" stroke-width="1.5"/><circle cx="23" cy="9" r="5.500" fill="#b55bd6" stroke="#5a1a78" stroke-width="2"/><circle cx="23" cy="9" r="1.800" fill="#f1d9fb"/><path d="M13 7v3M13 26v3M2 18h3M21 18h3M5.200 10.200l2 2M18.800 23.800l2 2M5.200 25.800l2-2" stroke="#4a4f59" stroke-width="2.600" stroke-linecap="round"/></svg></button><button class="m" data-a="mover" data-l="Mover" style="left:42px;top:-70px"><svg viewBox="0 0 32 32"><path d="M16 2l5 6h-3.200v5.200H23V10l6 6-6 6v-3.200h-5.200V24H21l-5 6-5-6h3.200v-5.200H9V22l-6-6 6-6v3.200h5.200V8H11z" fill="#f08a1c" stroke="#8a4300" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button class="m" data-a="encontrar" data-l="Encontrar item" style="left:-88px;top:-6px"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="8.500" fill="#dff3fb" stroke="#5a6070" stroke-width="3"/><path d="M19.500 19.500L28 28" stroke="#7a4a1a" stroke-width="4.500" stroke-linecap="round"/></svg></button><button class="m" data-a="info" data-l="Informação" style="left:92px;top:-6px"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#2f6fd0" stroke="#dbe8ff" stroke-width="2"/><circle cx="16" cy="9.500" r="2.300" fill="#fff"/><path d="M12.500 14h5v9h2.500v2.500h-8V23H14v-6.500h-1.500z" fill="#fff"/></svg></button>
+ <button class="s" data-a="seguranca" data-l="Segurança" style="left:0;top:-80px"><svg viewBox="0 0 32 32"><path d="M10 14V10a6 6 0 0 1 12 0v4" fill="none" stroke="#8a8f99" stroke-width="3"/><rect x="6" y="14" width="20" height="15" rx="3" fill="#f2b53a" stroke="#8a5a0a" stroke-width="2"/><circle cx="16" cy="20.500" r="2.400" fill="#8a5a0a"/><path d="M16 21v4" stroke="#8a5a0a" stroke-width="2.400" stroke-linecap="round"/></svg></button><button class="s" data-a="nome" data-l="Editar nome" style="left:-84px;top:-30px"><svg viewBox="0 0 32 32"><path d="M4 9l17-4 7 7-4 15-17 1z" fill="#f2d36a" stroke="#8a6a0a" stroke-width="2" stroke-linejoin="round"/><path d="M9 14l11-2M9.500 18.500l11-2M10 23l8-1.500" stroke="#8a6a0a" stroke-width="2" stroke-linecap="round"/></svg></button><button class="s" data-a="remover" data-l="Remover item" style="left:84px;top:-30px"><svg viewBox="0 0 32 32"><path d="M11 8V6a5 5 0 0 1 10 0v2" fill="none" stroke="#7a3a10" stroke-width="2.400"/><rect x="5" y="7" width="22" height="22" rx="7" fill="#e07a2e" stroke="#7a3a10" stroke-width="2"/><path d="M16 12v10M11.500 18l4.500 4.500 4.500-4.500" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="s" data-a="voltar" data-l="Voltar" style="left:-70px;top:50px"><svg viewBox="0 0 32 32"><path d="M14 6L4 16l10 10v-6h14v-8H14z" fill="#fff" stroke="#124a60" stroke-width="2" stroke-linejoin="round"/></svg></button>
+</div>
+<button id="rl" class="rot" aria-label="Girar para a esquerda">↶</button><button id="rr" class="rot" aria-label="Girar para a direita">↷</button>
+<div id="log"><div><i>Bem-vindo ao WiaMundos.</i></div></div>
+<div id="bubble"></div><div id="xh"></div>
+<div id="bot"><div class="r1">
+ <form id="cform"><button>diga</button><input id="msg" maxlength="80" placeholder="" aria-label="Mensagem" autocomplete="off"></form>
+ <div id="menu"><button data-soon="Pessoas"><svg viewBox="0 0 32 32"><rect x="4" y="3" width="24" height="26" rx="4" fill="#5cb85c" stroke="#2f7d32" stroke-width="2"/><circle cx="16" cy="12" r="5" fill="#fff"/><path d="M7 27c1-7 5-9 9-9s8 2 9 9z" fill="#fff"/></svg>Pessoas</button><button id="wbtn"><svg viewBox="0 0 32 32"><path d="M3 7l8-3 10 3 8-3v21l-8 3-10-3-8 3z" fill="#f1e3b8" stroke="#9a8250" stroke-width="2" stroke-linejoin="round"/><path d="M11 4v21M21 7v21" stroke="#9a8250" stroke-width="1.5"/><path d="M16 8a5 5 0 0 1 5 5c0 4-5 9-5 9s-5-5-5-9a5 5 0 0 1 5-5z" fill="#e0453a" stroke="#8f201a" stroke-width="1.5"/><circle cx="16" cy="13" r="1.8" fill="#fff"/></svg>Mundos</button><button data-soon="Missões"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="14" ry="5" fill="#b56a2e" stroke="#6e3c14" stroke-width="2"/><path d="M7 21c0-9 3-14 9-14s9 5 9 14c-3 2-15 2-18 0z" fill="#c9833a" stroke="#6e3c14" stroke-width="2"/><path d="M7.4 18c4 2 13 2 17.200 0" stroke="#6e3c14" stroke-width="2.2" fill="none"/></svg>Missões</button><button id="shop"><svg viewBox="0 0 32 32"><path d="M5 11h22l-2 18H7z" fill="#f2a53a" stroke="#9a5a0a" stroke-width="2" stroke-linejoin="round"/><path d="M11 13V9a5 5 0 0 1 10 0v4" fill="none" stroke="#9a5a0a" stroke-width="2.4" stroke-linecap="round"/><path d="M5 11h22l-.6 5H5.600z" fill="#3aa0e0" stroke="#9a5a0a" stroke-width="2" stroke-linejoin="round"/></svg>Loja</button><button id="bag"><svg viewBox="0 0 32 32"><path d="M11 8V6a5 5 0 0 1 10 0v2" fill="none" stroke="#7a3a10" stroke-width="2.4"/><rect x="5" y="7" width="22" height="22" rx="7" fill="#e07a2e" stroke="#7a3a10" stroke-width="2"/><rect x="9" y="17" width="14" height="9" rx="3" fill="#f2a55a" stroke="#7a3a10" stroke-width="1.8"/><path d="M5 14h22" stroke="#7a3a10" stroke-width="1.8"/></svg>Inventário</button><button data-soon="Perfil"><svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="7" fill="#3aa0e0" stroke="#14507a" stroke-width="2"/><path d="M3 30c1-9 6-12 13-12s12 3 13 12z" fill="#3aa0e0" stroke="#14507a" stroke-width="2" stroke-linejoin="round"/></svg>Perfil</button><button data-soon="Correio"><svg viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="19" rx="2.500" fill="#fff" stroke="#8a8f99" stroke-width="2"/><path d="M3.500 8l12.500 10 12.500-10" fill="none" stroke="#8a8f99" stroke-width="2"/><circle cx="16" cy="19" r="3.600" fill="#e0453a" stroke="#8f201a" stroke-width="1.2"/></svg>Correio</button></div>
+ <div id="tools"><button class="ib" id="fpb" aria-label="Trocar de visão" title="Trocar de visão: de cima, primeira pessoa, por trás do boneco (tecla Espaço)"><svg viewBox="0 0 32 32" width="18" height="18"><path d="M2 16s5-9 14-9 14 9 14 9-5 9-14 9S2 16 2 16z" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="16" cy="16" r="4.6" fill="currentColor"/></svg></button><button class="ib" id="zout" aria-label="Afastar">−</button><button class="ib" id="zin" aria-label="Aproximar">+</button></div></div>
+ <div id="friends"><i class="me"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><span>Convide seus amigos (em breve)</span></div></div>
+
+<div id="worlds" class="win"><div class="box"><header>Mundos<button id="wclose" aria-label="Fechar">×</button></header><div class="body">
+ <aside><button class="on">Popular</button><button>Oficial</button><button>Meus espaços</button></aside>
+ <main><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">
+  <button class="card" data-w="praca"><u style="background:linear-gradient(135deg,#8fc7e8,#c9b79a)"></u><b>Praça Central</b><small>Oficial · chafariz e bancos</small></button>
+  <button class="card" data-w="casa"><u style="background:linear-gradient(135deg,#7da030,#d9cdb4)"></u><b>Casa inicial de Matheus</b><small>Meu espaço · primeira casa</small></button>
+ </div></main></div></div></div>
+
+<div id="shopp" class="win"><div class="box"><header>Catálogo do WiaMundos<button id="sclose" aria-label="Fechar">×</button></header><div class="body">
+ <aside id="scats"></aside><main><input id="ssearch" class="q" placeholder="Pesquisar..." autocomplete="off"><div id="sitems"></div></main></div></div></div>
+
+<div id="bagp" class="win"><div class="box"><header>Inventário<button id="bclose" aria-label="Fechar">×</button></header><div class="body">
+ <aside id="bcats"></aside><main><input id="bsearch" class="q" placeholder="Pesquisar..." autocomplete="off"><p>Toque num item para colocar na tua casa, na frente do boneco.</p><div id="items" class="grid"></div></main></div></div></div>
+
+<div id="cfg" class="win"><div class="box"><header>Configurações do Espaço<button class="x" aria-label="Fechar">×</button></header><div class="body">
+ <aside><button class="on" data-tab="g">Geral</button><button data-tab="d">Decoração</button></aside>
+ <main><div id="tab-g"><label>Nome do espaço</label><input class="t" id="cname" maxlength="40"><label>Descrição</label><textarea id="cdesc" maxlength="120">Sua primeira casa inicial</textarea></div>
+  <div id="tab-d" style="display:none"><p>Trocar parede, piso e jardim ainda não funciona. As amostras abaixo mostram o que a casa usa hoje.</p>
+   <label>Paredes interiores</label><div class="sw"><i style="background:#8f5a44"></i><i style="background:#f1e3c8"></i></div>
+   <label>Pisos interiores</label><div class="sw"><i style="background:#b9794f"></i><i style="background:repeating-conic-gradient(#26262a 0 25%,#f4f4f2 0 50%) 0 0/19px 19px"></i><i style="background:#4b5058"></i></div>
+   <label>Paredes exteriores</label><div class="sw"><i style="background:#d9cdb4"></i></div><label>Jardim</label><div class="sw"><i style="background:#7da030"></i></div></div></main></div>
+ <div class="foot"><button class="btn red x">Cancelar</button><button class="btn" id="csave">Salvar</button></div></div></div>
+
+<div id="soon" class="win small"><div class="box"><header><span id="soont">Em breve</span><button class="x" aria-label="Fechar">×</button></header><div class="body"><main><p id="soonp"></p></main></div></div></div>
+
+<div id="dlg" class="win small"><div class="box"><header><span id="dlgt"></span><button class="x" aria-label="Fechar">×</button></header><div class="body"><main id="dlgb"></main></div>
+ <div class="foot"><button class="btn red x">Cancelar</button><button class="btn" id="dlgs">Salvar</button></div></div></div>
+
+<script src="game.js"></script>
+</body>
+</html>
